@@ -196,6 +196,141 @@ export const SettingsTab: React.FC = () => {
             })}
           </div>
         </div>
+
+        {/* Text Color */}
+        <div className="p-6 rounded-3xl glass-panel space-y-4">
+          <div className="flex items-center gap-2.5 pb-2 border-b border-white/[0.06]">
+            <div className="h-8 w-8 rounded-xl bg-white/[0.06] flex items-center justify-center text-emerald-400">
+              <Palette className="h-4 w-4" />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-white">Text Color</h3>
+              <p className="text-[11px] text-white/40">Customize primary text color across the app</p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <button
+              onClick={() => updateTheme({ textColor: "white" })}
+              className={`p-3 rounded-2xl border text-left transition-all relative overflow-hidden flex flex-col justify-between h-20 ${
+                (theme.textColor || "white") === "white"
+                  ? "bg-white/[0.1] border-white/40 shadow-[0_0_20px_rgba(255,255,255,0.15)] scale-[1.02]"
+                  : "bg-white/[0.03] hover:bg-white/[0.07] border-white/[0.08]"
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <span className="h-4 w-4 rounded-full bg-white border border-white/30" />
+                {(theme.textColor || "white") === "white" && <Check className="h-3.5 w-3.5 text-white" />}
+              </div>
+              <span className="text-xs font-semibold text-white/90">Pure White</span>
+            </button>
+
+            {(Object.keys(THEME_PRESETS) as ThemePreset[]).map((key) => {
+              const preset = THEME_PRESETS[key];
+              const isSelected = theme.textColor === key;
+              return (
+                <button
+                  key={`text-${key}`}
+                  onClick={() => updateTheme({ textColor: key })}
+                  className={`p-3 rounded-2xl border text-left transition-all relative overflow-hidden flex flex-col justify-between h-20 ${
+                    isSelected
+                      ? "bg-white/[0.1] border-white/40 shadow-[0_0_20px_rgba(255,255,255,0.15)] scale-[1.02]"
+                      : "bg-white/[0.03] hover:bg-white/[0.07] border-white/[0.08]"
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="h-4 w-4 rounded-full" style={{ backgroundColor: preset.primary }} />
+                    {isSelected && <Check className="h-3.5 w-3.5 text-white" />}
+                  </div>
+                  <span className="text-xs font-semibold text-white/90">{preset.name}</span>
+                </button>
+              );
+            })}
+
+            {/* Custom Text Color Picker */}
+            <label className="p-3 rounded-2xl border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.07] text-left transition-all flex flex-col justify-between h-20 cursor-pointer">
+              <div className="flex items-center justify-between">
+                <input
+                  type="color"
+                  value={theme.textColor?.startsWith("#") ? theme.textColor : "#ffffff"}
+                  onChange={(e) => updateTheme({ textColor: e.target.value })}
+                  className="h-5 w-5 rounded-full bg-transparent border-0 cursor-pointer p-0"
+                />
+                {theme.textColor?.startsWith("#") && <Check className="h-3.5 w-3.5 text-white" />}
+              </div>
+              <span className="text-xs font-semibold text-white/90">Custom Color</span>
+            </label>
+          </div>
+        </div>
+
+        {/* Background Color (AegisZero Presets + Custom) */}
+        <div className="p-6 rounded-3xl glass-panel space-y-4">
+          <div className="flex items-center gap-2.5 pb-2 border-b border-white/[0.06]">
+            <div className="h-8 w-8 rounded-xl bg-white/[0.06] flex items-center justify-center text-indigo-400">
+              <Palette className="h-4 w-4" />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-white">Background Color</h3>
+              <p className="text-[11px] text-white/40">AegisZero OLED & ambient base colors + custom picker</p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            {[
+              { name: "OLED Black", hex: "#000000" },
+              { name: "Deep Obsidian", hex: "#0A0C12" },
+              { name: "Midnight Slate", hex: "#0F172A" },
+              { name: "Emerald Night", hex: "#022C22" },
+              { name: "Royal Indigo", hex: "#1E1B4B" },
+              { name: "Crimson Dark", hex: "#2A0A18" },
+            ].map((bg) => {
+              const isSelected = (theme.bgColor || "#0A0C12").toLowerCase() === bg.hex.toLowerCase();
+              return (
+                <button
+                  key={bg.hex}
+                  onClick={() => updateTheme({ bgColor: bg.hex })}
+                  className={`p-3 rounded-2xl border text-left transition-all relative overflow-hidden flex flex-col justify-between h-20 ${
+                    isSelected
+                      ? "bg-white/[0.1] border-white/40 shadow-[0_0_20px_rgba(255,255,255,0.15)] scale-[1.02]"
+                      : "bg-white/[0.03] hover:bg-white/[0.07] border-white/[0.08]"
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span
+                      className="h-4 w-4 rounded-full border border-white/25"
+                      style={{ backgroundColor: bg.hex }}
+                    />
+                    {isSelected && <Check className="h-3.5 w-3.5 text-white" />}
+                  </div>
+                  <span className="text-xs font-semibold text-white/90">{bg.name}</span>
+                </button>
+              );
+            })}
+
+            {/* Custom Background Color Picker */}
+            <label className="p-3 rounded-2xl border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.07] text-left transition-all flex flex-col justify-between h-20 cursor-pointer">
+              <div className="flex items-center justify-between">
+                <input
+                  type="color"
+                  value={theme.bgColor || "#0A0C12"}
+                  onChange={(e) => updateTheme({ bgColor: e.target.value })}
+                  className="h-5 w-5 rounded-full bg-transparent border-0 cursor-pointer p-0"
+                />
+                {![
+                  "#000000",
+                  "#0a0c12",
+                  "#0f172a",
+                  "#022c22",
+                  "#1e1b4b",
+                  "#2a0a18",
+                ].includes((theme.bgColor || "#0A0C12").toLowerCase()) && (
+                  <Check className="h-3.5 w-3.5 text-white" />
+                )}
+              </div>
+              <span className="text-xs font-semibold text-white/90">Custom Color</span>
+            </label>
+          </div>
+        </div>
       </div>
 
       {/* 3. Custom Wallpaper Media (Images & Videos) */}

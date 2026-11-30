@@ -75,7 +75,19 @@ class LedgerManager:
                 matches = [dict(r) for r in await cur.fetchall()]
             
             if not matches:
-                return []
+                # 3. Fuzzy phonetic match against existing customers (e.g. "Suneel Kumar" / "Puneet Kumar" -> "Sunit Kumar")
+                from difflib import SequenceMatcher
+                async with db.execute("SELECT * FROM customers") as cur:
+                    all_custs = [dict(r) for r in await cur.fetchall()]
+                best_cust = None
+                best_ratio = 0.0
+                target_low = cleaned_name.lower()
+                for c in all_custs:
+                    ratio = SequenceMatcher(None, target_low, c["name"].lower()).ratio()
+                    if ratio >= 0.78 and ratio > best_ratio:
+                        best_ratio = ratio
+                        best_cust = c
+                return [best_cust] if best_cust else []
 
             # If an entry's name strictly equals the cleaned_name, prioritize it
             for m in matches:
@@ -298,6 +310,13 @@ class LedgerManager:
                     k = e_it["name"].lower().strip()
                     item_map[k] = dict(e_it)
 
+                GENERIC_UNIT_NAMES = {
+                    "packet", "packets", "pkt", "pkts", "piece", "pieces", "pcs",
+                    "kg", "gm", "litre", "litres", "l", "item", "items", "unit", "units"
+                }
+
+                from difflib import SequenceMatcher
+
                 for inc_it in incoming_items:
                     inc_k = inc_it["name"].lower().strip()
                     # Match exact name or substring (e.g. "ande" in "10 ande" or "egg")
@@ -307,10 +326,36 @@ class LedgerManager:
                             matched_key = exist_k
                             break
 
+                    # Fuzzy match for Hindi/English spelling variants (e.g. "patakhe" vs "pataakhe")
+                    if not matched_key:
+                        best_ratio = 0.0
+                        for exist_k in item_map:
+                            ratio = SequenceMatcher(None, inc_k, exist_k).ratio()
+                            if ratio >= 0.75 and ratio > best_ratio:
+                                best_ratio = ratio
+                                matched_key = exist_k
+
+                    # If LLM extracted a generic unit like "Packet" instead of the item name,
+                    # fall back to target_item or the single existing item.
+                    if not matched_key and inc_k in GENERIC_UNIT_NAMES:
+                        if target_item:
+                            t_k = target_item.lower().strip()
+                            for exist_k in item_map:
+                                if t_k == exist_k or t_k in exist_k or exist_k in t_k:
+                                    matched_key = exist_k
+                                    break
+                        if not matched_key and len(item_map) == 1:
+                            matched_key = next(iter(item_map))
+
                     if matched_key:
                         curr = item_map[matched_key]
-                        # Preserve unit price if incoming is missing/zero, update qty & total
-                        u_price = inc_it["unit_price"] if inc_it.get("unit_price") and inc_it["unit_price"] > 0 else curr["unit_price"]
+                        # Preserve unit price if incoming is missing/zero or a dummy 1rs placeholder when qty changed
+                        inc_price = inc_it.get("unit_price") or 0
+                        inc_qty = inc_it.get("qty") or curr["qty"]
+                        if inc_price <= 1 and curr["unit_price"] > 1 and (inc_k in GENERIC_UNIT_NAMES or inc_qty != curr["qty"]):
+                            u_price = curr["unit_price"]
+                        else:
+                            u_price = inc_price if inc_price > 0 else curr["unit_price"]
                         qty = inc_it["qty"] if inc_it.get("qty") and inc_it["qty"] > 0 else curr["qty"]
                         tot = round(qty * u_price, 2)
                         item_map[matched_key] = {

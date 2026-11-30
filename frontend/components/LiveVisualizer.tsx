@@ -102,7 +102,7 @@ export const LiveVisualizer: React.FC<LiveVisualizerProps> = ({
   liveBillData,
   transactions = [],
 }) => {
-  const { theme } = useTheme();
+  const { theme, accentColors } = useTheme();
   const [customerBill, setCustomerBill] = useState<{
     customer: string;
     amount: number;
@@ -247,7 +247,7 @@ export const LiveVisualizer: React.FC<LiveVisualizerProps> = ({
       <div
         className="h-[48%] rounded-3xl relative overflow-hidden flex flex-col justify-between p-4"
         style={{
-          backgroundColor: `rgba(17, 21, 34, ${theme.glassOpacity})`,
+          backgroundColor: "var(--khata-panel-bg)",
           backdropFilter: `blur(${theme.glassBlur}px)`,
           WebkitBackdropFilter: `blur(${theme.glassBlur}px)`,
           border: "1px solid rgba(255, 255, 255, 0.08)",
@@ -314,10 +314,10 @@ export const LiveVisualizer: React.FC<LiveVisualizerProps> = ({
               scale: orbState === "listening" ? [1, 1.12, 0.98, 1] : orbState === "speaking" ? [1, 1.15, 1] : [1, 1.04, 1],
             }}
             transition={{ repeat: Infinity, duration: 8, ease: "easeInOut" }}
-            className="w-20 h-20 rounded-full bg-gradient-to-tr from-emerald-400 via-teal-300 to-indigo-500 shadow-[0_0_50px_rgba(52,211,153,0.5)] flex items-center justify-center relative cursor-pointer"
+            className={`w-20 h-20 rounded-full bg-gradient-to-tr ${accentColors.gradient} shadow-[0_0_50px_var(--khata-accent-glow)] flex items-center justify-center relative cursor-pointer`}
             onClick={onToggleRecording}
           >
-            <div className="absolute inset-1 rounded-full bg-gradient-to-br from-cyan-300 via-emerald-500 to-violet-600 blur-[2px] opacity-90" />
+            <div className={`absolute inset-1 rounded-full bg-gradient-to-br ${accentColors.gradient} blur-[2px] opacity-90`} />
             <div className="relative z-10 text-slate-950 font-bold">
               {isRecording ? <Mic className="h-5 w-5 text-white animate-pulse" /> : <Sparkles className="h-5 w-5 text-slate-950" />}
             </div>
@@ -380,7 +380,7 @@ export const LiveVisualizer: React.FC<LiveVisualizerProps> = ({
       <div
         className="h-[52%] rounded-3xl relative overflow-hidden flex flex-col justify-between p-4"
         style={{
-          backgroundColor: `rgba(17, 21, 34, ${theme.glassOpacity})`,
+          backgroundColor: "var(--khata-panel-bg)",
           backdropFilter: `blur(${theme.glassBlur}px)`,
           WebkitBackdropFilter: `blur(${theme.glassBlur}px)`,
           border: "1px solid rgba(255, 255, 255, 0.08)",
@@ -502,7 +502,7 @@ export const LiveVisualizer: React.FC<LiveVisualizerProps> = ({
 
         {/* Footer Banner: Full-width rich emerald gradient bar with Grand Total */}
         <div className="pt-2 shrink-0 flex items-center gap-2">
-          <div className="flex-1 p-3 rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-500 shadow-lg flex items-center justify-between text-slate-950">
+          <div className={`flex-1 p-3 rounded-2xl bg-gradient-to-r ${accentColors.gradient} shadow-lg flex items-center justify-between text-slate-950`}>
             <div className="flex items-center gap-2">
               <FileCheck className="h-4 w-4" />
               <span className="font-bold text-xs tracking-wide uppercase">Grand Total</span>

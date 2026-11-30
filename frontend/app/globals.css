@@ -120,3 +120,39 @@ textarea {
     display: none !important;
   }
 }
+
+/* Dynamic Text Color, Panel Background & Accent Hue from ThemeContext */
+:root {
+  --khata-text-color: #ffffff;
+  --khata-bg-color: #0a0c12;
+  --khata-glass-opacity: 0.78;
+  --khata-panel-bg: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--khata-bg-color) 88%, #ffffff) calc(var(--khata-glass-opacity) * 100%),
+    transparent
+  );
+  --color-emerald-300: var(--khata-accent, #34d399);
+  --color-emerald-400: var(--khata-accent, #34d399);
+  --color-emerald-500: var(--khata-accent, #10b981);
+  --color-emerald-600: var(--khata-accent, #059669);
+  --color-teal-400: var(--khata-accent, #2dd4bf);
+  --color-teal-500: var(--khata-accent, #14b8a6);
+}
+
+.glass-panel,
+.glass-modal {
+  background-color: var(--khata-panel-bg) !important;
+}
+
+body {
+  color: var(--khata-text-color);
+}
+
+.text-white,
+[class*="text-white/"] {
+  --color-white: var(--khata-text-color);
+}
+
+.text-white {
+  color: var(--khata-text-color) !important;
+}

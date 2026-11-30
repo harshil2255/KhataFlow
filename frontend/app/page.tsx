@@ -542,7 +542,10 @@ function KhataFlowDashboard() {
     .reduce((sum, c) => sum + c.total_balance, 0);
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden flex flex-col bg-[#0A0C12] text-white font-sans select-none">
+    <div
+      className="relative h-screen w-screen overflow-hidden flex flex-col text-white font-sans select-none transition-colors duration-300"
+      style={{ backgroundColor: theme.bgColor || "#0A0C12" }}
+    >
       {/* Polished Spring Custom Mouse Cursor from invoiceman */}
       <CustomCursor />
 
@@ -594,7 +597,7 @@ function KhataFlowDashboard() {
       <header
         className="z-20 h-16 px-6 mx-4 mt-3 rounded-3xl flex items-center justify-between shrink-0"
         style={{
-          backgroundColor: `rgba(17, 21, 34, ${theme.glassOpacity})`,
+          backgroundColor: "var(--khata-panel-bg)",
           backdropFilter: `blur(${theme.glassBlur}px)`,
           WebkitBackdropFilter: `blur(${theme.glassBlur}px)`,
           border: "1px solid rgba(255, 255, 255, 0.08)",
@@ -709,7 +712,7 @@ function KhataFlowDashboard() {
         <nav
           className="w-24 h-full rounded-3xl p-3 flex flex-col justify-between items-center shrink-0"
           style={{
-            backgroundColor: `rgba(17, 21, 34, ${theme.glassOpacity})`,
+            backgroundColor: "var(--khata-panel-bg)",
             backdropFilter: `blur(${theme.glassBlur}px)`,
             WebkitBackdropFilter: `blur(${theme.glassBlur}px)`,
             border: "1px solid rgba(255, 255, 255, 0.08)",

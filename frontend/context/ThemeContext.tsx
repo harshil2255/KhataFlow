@@ -3,9 +3,12 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 
 export type ThemePreset = "emerald" | "purple" | "blue" | "red" | "amber" | "obsidian";
+export type TextColorPreset = "white" | ThemePreset;
 
 export interface ThemeConfig {
   preset: ThemePreset;
+  textColor: TextColorPreset | string;
+  bgColor: string;
   glassOpacity: number; // 0.1 to 0.95
   glassBlur: number;    // 8 to 48
   bgType: "glow" | "image" | "video";
@@ -15,6 +18,8 @@ export interface ThemeConfig {
 
 const DEFAULT_THEME: ThemeConfig = {
   preset: "emerald",
+  textColor: "white",
+  bgColor: "#0A0C12",
   glassOpacity: 0.78,
   glassBlur: 24,
   bgType: "glow",
@@ -146,6 +151,20 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const currentPreset = THEME_PRESETS[theme.preset] || THEME_PRESETS.emerald;
+  const activeTextColor =
+    theme.textColor === "white" || !theme.textColor
+      ? "#FFFFFF"
+      : theme.textColor.startsWith("#")
+      ? theme.textColor
+      : (THEME_PRESETS[theme.textColor as ThemePreset]?.primary ?? "#FFFFFF");
+
+  useEffect(() => {
+    document.documentElement.style.setProperty("--khata-text-color", activeTextColor);
+    document.documentElement.style.setProperty("--khata-accent", currentPreset.primary);
+    document.documentElement.style.setProperty("--khata-accent-glow", currentPreset.glow);
+    document.documentElement.style.setProperty("--khata-bg-color", theme.bgColor || "#0A0C12");
+    document.documentElement.style.setProperty("--khata-glass-opacity", String(theme.glassOpacity));
+  }, [activeTextColor, currentPreset, theme.bgColor, theme.glassOpacity]);
 
   return (
     <ThemeContext.Provider

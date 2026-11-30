@@ -145,7 +145,7 @@ export const LedgerCards: React.FC<LedgerCardsProps> = ({
     <div
       className="h-full rounded-3xl p-4 flex flex-col justify-between select-none relative overflow-hidden"
       style={{
-        backgroundColor: `rgba(17, 21, 34, ${theme.glassOpacity})`,
+        backgroundColor: "var(--khata-panel-bg)",
         backdropFilter: `blur(${theme.glassBlur}px)`,
         WebkitBackdropFilter: `blur(${theme.glassBlur}px)`,
         border: "1px solid rgba(255, 255, 255, 0.08)",
@@ -488,7 +488,8 @@ export const LedgerCards: React.FC<LedgerCardsProps> = ({
                       setIsDeleting(false);
                     }
                   }}
-                  className="flex-1 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold shadow-lg shadow-rose-500/30 active:scale-95"
+                  style={{ color: "#ffffff" }}
+                  className="flex-1 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-xs font-bold shadow-lg shadow-rose-500/30 active:scale-95"
                 >
                   {isDeleting ? "Hata Rahe Hain..." : "Haan, Hatayein"}
                 </button>

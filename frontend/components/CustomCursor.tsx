@@ -2,8 +2,10 @@
 
 import React, { useEffect, useState } from "react";
 import { motion, useMotionValue, useSpring } from "framer-motion";
+import { useTheme } from "@/context/ThemeContext";
 
 export const CustomCursor: React.FC = () => {
+  const { accentColors } = useTheme();
   const [isHovering, setIsHovering] = useState(false);
   const [isTouchDevice, setIsTouchDevice] = useState(false);
 
@@ -58,7 +60,29 @@ export const CustomCursor: React.FC = () => {
   if (isTouchDevice) return null;
 
   return (
-    <motion.div
+    <>
+      {/* Ambient Cursor Area Glow following mouse */}
+      <motion.div
+        aria-hidden="true"
+        style={{
+          position: "fixed",
+          left: 0,
+          top: 0,
+          x: springX,
+          y: springY,
+          translateX: "-50%",
+          translateY: "-50%",
+          width: 380,
+          height: 380,
+          borderRadius: "9999px",
+          pointerEvents: "none",
+          zIndex: 1,
+          background: `radial-gradient(circle, ${accentColors.primary}26 0%, ${accentColors.primary}0d 40%, transparent 70%)`,
+          filter: "blur(20px)",
+        }}
+      />
+
+      <motion.div
       style={{
         position: "fixed",
         left: 0,
@@ -98,5 +122,6 @@ export const CustomCursor: React.FC = () => {
         </svg>
       )}
     </motion.div>
+    </>
   );
 };
