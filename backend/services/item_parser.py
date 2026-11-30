@@ -169,11 +169,16 @@ def extract_line_items_from_history(transactions: List[Dict[str, Any]], total_ba
         })
 
     # Deduplicate items by name if superseded/corrected: keep the latest version
+    # Also filter out zero-price/zero-total noise items (e.g. "1 Bag (0rs each)")
     deduped_items: List[Dict[str, Any]] = []
     seen_names = set()
     for item in reversed(items):
         item_key = item["name"].lower().strip()
-        if item_key not in seen_names and item_key not in INVALID_NAMES:
+        if (
+            item_key not in seen_names
+            and item_key not in INVALID_NAMES
+            and float(item.get("total") or 0) > 0
+        ):
             seen_names.add(item_key)
             deduped_items.insert(0, item)
     items = deduped_items
